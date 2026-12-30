@@ -2461,5 +2461,28 @@ uint32_t sid_pal_radio_get_fsk_rx_process_delay(void)
                : drv_ctx->config->state_timings.rx_delay_us;
 }
 
+/*
+ * Project extension (T1000-E tracker app): the chip version cached by the
+ * last radio init (the same values logged as "LR11xx: VER HW .. FW ..
+ * type .."). The application reads this for AT+VER and production checks -
+ * Sidewalk SDK 2.0 refuses to start with LR1110 FW < 0x0401.
+ *
+ * Returns 0 when a version has been read since boot (also when the init
+ * then rejected the FW as too old), -1 otherwise.
+ */
+int32_t lr11xx_radio_get_chip_version(uint8_t *hw, uint16_t *fw, uint8_t *type)
+{
+    halo_drv_semtech_ctx_t *drv_ctx = lr11xx_get_drv_ctx();
+
+    if (!hw || !fw || !type || !drv_ctx->ver.fw) {
+        return -1;
+    }
+
+    *hw = drv_ctx->ver.hw;
+    *fw = drv_ctx->ver.fw;
+    *type = (uint8_t)drv_ctx->ver.type;
+    return 0;
+}
+
 #endif /* !SID_PAL_RADIO_MUTEX */
 /* --- EOF ------------------------------------------------------------------ */
